@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Professional Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Global Root Variables */
+        :root {
+            --primary-color: #007bff; /* A clean, professional blue */
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --sidebar-start: #2A2E43; /* Deep Indigo */
+            --sidebar-end: #1C1E2B;   /* Darker Indigo */
+            --text-light: #f8f9fa;
+            --text-dark: #343a40;
+            --background-light: #f4f7fa; /* Very light gray for background */
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.25s; 
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px; 
+            background: linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            align-items: center;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            flex-grow: 1; 
+        }
+
+        .menu li {
+            padding: 15px 30px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-light);
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease;
+            position: relative;
+        }
+        
+        .menu li a {
+            text-decoration: none;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            width: 100%;
+            font-weight: inherit;
+        }
+
+        .menu li:hover, .menu li.active {
+            background-color: rgba(255, 255, 255, 0.1); 
+            font-weight: 600;
+        }
+
+        .menu li.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--primary-color);
+        }
+
+        .menu li i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .menu li:last-child {
+            margin-top: auto; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            margin-top: 30px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px;
+        }
+
+        /* Settings Card/Container */
+        .settings-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 550px; 
+            color: var(--text-dark);
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .settings-container h2 {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--background-light);
+        }
+
+        .settings-container ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .settings-container ul li {
+            padding: 15px 10px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 16px;
+            text-align: left;
+            transition: background-color var(--transition-speed);
+        }
+        
+        .settings-container ul li:hover {
+            background-color: var(--background-light);
+            border-radius: 4px;
+        }
+
+        .settings-container ul li:last-child {
+            border-bottom: none;
+        }
+
+        .settings-container ul li a {
+            text-decoration: none;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: color var(--transition-speed);
+        }
+
+        .settings-container ul li a:hover {
+            color: var(--primary-color);
+        }
+        
+        .settings-container ul li i {
+            margin-right: 15px;
+            font-size: 20px;
+            width: 25px; /* Give icons a fixed width for alignment */
+            text-align: center;
+        }
+        
+        /* Specific Icon Adjustments */
+        .settings-container ul li:nth-child(1) i::before { content: '🔔'; }
+        .settings-container ul li:nth-child(2) i::before { content: '🔑'; }
+        .settings-container ul li:nth-child(3) i::before { content: '⭐'; }
+        .settings-container ul li:nth-child(4) i::before { content: '❓'; }
+        .settings-container ul li:nth-child(5) i::before { content: '👨‍💻'; }
+
+
+        /* Notification Badge Styling */
+        #notifCount {
+            margin-left: 5px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--warning-color); 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <ul class="menu">
+                <li><a href="mainpage.html">👤 Profile</a></li>
+                <li><a href="mycourses.html">📚 My Courses</a></li>
+                <li><a href="enrollcourses.html">📝 Enroll Courses</a></li>
+                <li><a href="joinlive.html">👥 Join Live</a></li>
+                <li><a href="searchusers.html">🔍 Find Users</a></li>
+                <li><a href="chat.html">💬 Chat</a></li>
+                <li class="active"><a href="settings.html">⚙ Settings</a></li>
+                <li><a href="developerspage.html">👨‍💻 About Developers</a></li>
+                <li><a href="notifications.html">🔔 Notifications <span id="notifCount"></span></a></li>
+                <li><a href="help.html">❓ Help & Support</a></li>
+                <li><a href="index.html" onclick="logoutUser()">📜 Logout</a></li>
+            </ul>
+        </div>
+        <div class="content">
+            <div class="settings-container">
+                <h2>Account & App Settings</h2>
+                <ul>
+                    <li><a href="notifications_settings.html"><i></i> Notifications and Sounds</a></li>
+                    <li><a href="changepassword.html"><i></i> Change Password</a></li>
+                    <li><a href="rate_us.html"><i></i> Rate Us</a></li>
+                    <li><a href="faq.html"><i></i> FAQ</a></li>
+                    <li><a href="developerspage.html"><i></i> About Developers</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", fetchUnreadCount);
+
+        // --- Logout Function (Added for completeness) ---
+        function logoutUser() {
+            localStorage.clear(); 
+            sessionStorage.clear(); 
+            window.location.href = "index.html";
+            window.history.replaceState(null, null, "index.html"); 
+            return false;
+        }
+
+        // --- Notification Count (Reused) ---
+        async function fetchUnreadCount() {
+            const userId = localStorage.getItem("userid");
+            if (!userId) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/unread-notifications/${userId}`);
+                if (!response.ok) return;
+
+                const data = await response.json();
+                const notifBadge = document.getElementById("notifCount");
+                
+                if (data.unreadCount > 0) {
+                    notifBadge.innerText = `(${data.unreadCount})`; 
+                    notifBadge.style.color = "var(--warning-color)";
+                } else {
+                    notifBadge.innerText = ""; 
+                }
+            } catch (error) {
+                console.warn("Could not fetch unread count.");
+            }
+        }
+    </script>
+</body>
+</html>

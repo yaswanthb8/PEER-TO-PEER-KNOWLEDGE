@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Professional Dashboard</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <style>
+        /* Global Root Variables */
+        :root {
+            --primary-color: #007bff; /* A clean, professional blue */
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --sidebar-start: #2A2E43; /* Deep Indigo */
+            --sidebar-end: #1C1E2B;   /* Darker Indigo */
+            --text-light: #f8f9fa;
+            --text-dark: #343a40;
+            --background-light: #f4f7fa; /* Very light gray for background */
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.25s; 
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            background: var(--background-light); 
+            display: flex; 
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* Sidebar Styling */
+        .sidebar { 
+            width: 280px; /* Slightly wider for chat lists */
+            background: linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%);
+            padding: 20px; 
+            height: 100vh; 
+            overflow-y: auto; 
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0; /* Prevent shrinking */
+            color: var(--text-light);
+        }
+
+        .sidebar h3 { 
+            color: white; 
+            display: flex;
+            align-items: center;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .back-arrow {
+            cursor: pointer;
+            font-size: 24px;
+            margin-right: 15px;
+            transition: color var(--transition-speed);
+        }
+        .back-arrow:hover { color: var(--primary-color); }
+        
+        /* User List */
+        .user-list { 
+            list-style: none; 
+            padding: 0; 
+            margin-top: 20px;
+        }
+        
+        .user-list li { 
+            padding: 12px 15px; 
+            background: rgba(255, 255, 255, 0.1); 
+            margin-bottom: 8px; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            color: white;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+        
+        .user-list li:hover { 
+            background: rgba(255, 255, 255, 0.2); 
+            transform: translateX(3px);
+        }
+        
+        .user-list li.active {
+            background: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Chat Container */
+        .chat-container { 
+            flex: 1; 
+            padding: 30px; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #chat-header {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+        }
+
+        /* Chat Box */
+        .chat-box { 
+            flex-grow: 1; /* Take up remaining space */
+            height: 400px; 
+            overflow-y: auto; 
+            border: 1px solid #dee2e6; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            background: white; 
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Individual Messages */
+        .message {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            font-size: 15px;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background-color: #e9ecef;
+            color: var(--text-dark);
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message strong {
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .message.sent strong {
+            display: none; /* Hide sender name for own messages */
+        }
+        
+        /* Input Area */
+        .input-group {
+            display: flex;
+        }
+        
+        #messageInput { 
+            flex-grow: 1;
+            padding: 12px 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color var(--transition-speed);
+        }
+        
+        #messageInput:focus {
+            border-color: var(--primary-color);
+        }
+
+        .send-btn { 
+            padding: 12px 20px; 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600;
+            border-radius: 0 8px 8px 0;
+            transition: background-color var(--transition-speed);
+        }
+        .send-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        /* No User Message */
+        .no-user-message {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h3>
+            <span class="back-arrow" onclick="goBack()">🏠</span> Chats
+        </h3>
+        <ul id="userList" class="user-list">
+            </ul>
+    </div>
+    
+    <div class="chat-container">
+        <h2 id="chat-header">Select a user to chat</h2>
+        <div class="chat-box" id="chatBox">
+             <p class="no-user-message">Click on a user in the sidebar to view the conversation history and start chatting.</p>
+        </div>
+        <div class="input-group">
+            <input type="text" id="messageInput" placeholder="Type a message..." disabled>
+            <button class="send-btn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", initializeChat);
+
+        function initializeChat() {
+            const userId = localStorage.getItem("userid");
+            if (!userId) {
+                // *** SWEET ALERT 2: Login Required ***
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Authentication Required',
+                    text: 'Please log in first to access the chat.',
+                    confirmButtonText: 'Go to Login',
+                    confirmButtonColor: '#ffc107'
+                }).then(() => {
+                    window.location.href = "index.html";
+                });
+                return;
+            }
+
+            // Check URL for a pre-selected user (from Search Users page)
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectedUser = urlParams.get('chatUser');
+            
+            // Set up event listeners for sending message via Enter key
+            document.getElementById("messageInput").addEventListener("keyup", function(event) {
+                if (event.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            loadUserList(preselectedUser);
+            
+            // Connect to Socket.IO
+            socket.on("connect", () => console.log("Socket.IO connected."));
+            socket.on("disconnect", () => console.log("Socket.IO disconnected."));
+            socket.on("chatMessage", handleIncomingMessage);
+        }
+
+
+        function goBack() {
+            // Updated to go to mainpage for better navigation
+            window.location.href = "mainpage.html"; 
+        }
+
+        const socket = io("http://localhost:5000");
+        let currentReceiver = null;
+        const sender = localStorage.getItem("userid");
+
+        // --- User List Logic ---
+        function loadUserList(selectUser = null) {
+            fetch(`http://localhost:5000/chat-users/${sender}`)
+                .then(response => response.json())
+                .then(data => {
+                    const userList = document.getElementById("userList");
+                    userList.innerHTML = "";
+
+                    if (!data.users || data.users.length === 0) {
+                        userList.innerHTML = `<p class="no-user-message" style="color: white;">No chat history found. Find a user in "Find Users" to start.</p>`;
+                        return;
+                    }
+
+                    let usersToShow = data.users.filter(user => user !== sender);
+                    
+                    // If a user was preselected but isn't in the list, add them (prevents error if it's the first message)
+                    if (selectUser && !usersToShow.includes(selectUser)) {
+                        usersToShow.unshift(selectUser); // Add to the top
+                    }
+
+                    usersToShow.forEach(user => {
+                        let li = document.createElement("li");
+                        li.textContent = user;
+                        li.dataset.userId = user; // Store ID for easy access
+                        li.onclick = () => openChat(user);
+                        userList.appendChild(li);
+                    });
+                    
+                    // Automatically open chat with the pre-selected user
+                    if (selectUser) {
+                         openChat(selectUser);
+                         // Highlight the pre-selected user in the list
+                         const selectedLi = document.querySelector(`[data-user-id="${selectUser}"]`);
+                         if(selectedLi) {
+                            selectedLi.classList.add('active');
+                         }
+                    }
+                })
+                .catch(error => {
+                    console.error("❌ Error fetching user list:", error);
+                    // *** SWEET ALERT 2: Error Notification ***
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Chat Error',
+                        text: 'Failed to load chat users from the server.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                });
+        }
+
+        // --- Open Chat Logic ---
+        function openChat(receiver) {
+            // Remove 'active' class from all list items
+            document.querySelectorAll('.user-list li').forEach(li => li.classList.remove('active'));
+            // Add 'active' class to the clicked item
+            document.querySelector(`[data-user-id="${receiver}"]`).classList.add('active');
+            
+            currentReceiver = receiver;
+            document.getElementById("chat-header").innerText = `Chat with ${receiver}`;
+            document.getElementById("chatBox").innerHTML = "<p class='no-user-message'>Loading messages...</p>";
+            document.getElementById("messageInput").disabled = false;
+            document.querySelector(".send-btn").disabled = false;
+
+            fetch(`http://localhost:5000/chat-history/${sender}/${receiver}`)
+                .then(response => {
+                    if (!response.ok) throw new Error("Chat history fetch failed");
+                    return response.json();
+                })
+                .then(data => {
+                    const chatBox = document.getElementById("chatBox");
+                    chatBox.innerHTML = "";
+                    if (data.messages && data.messages.length > 0) {
+                        data.messages.forEach(msg => displayMessage(msg.sender, msg.message));
+                    } else {
+                        chatBox.innerHTML = `<p class='no-user-message'>Say hello to ${receiver}!</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error("❌ Error fetching chat history:", error);
+                    document.getElementById("chatBox").innerHTML = "<p class='no-user-message' style='color: var(--danger-color);'>Failed to load messages.</p>";
+                });
+        }
+
+        // --- Message Display Logic ---
+        function displayMessage(msgSender, message) {
+            const chatBox = document.getElementById("chatBox");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `message ${msgSender === sender ? 'sent' : 'received'}`;
+            
+            // Only show name for received messages (or if you want to explicitly show sender for testing)
+            const name = msgSender === sender ? '' : `<strong>${msgSender}:</strong> `;
+            
+            msgDiv.innerHTML = `${name}${message}`;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // --- Send Message Logic ---
+        async function sendMessage() {
+            const messageInput = document.getElementById("messageInput");
+            const message = messageInput.value.trim();
+            if (!message) return; // Ignore empty messages
+            if (!currentReceiver) {
+                // *** SWEET ALERT 2: No Receiver Selected ***
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Oops!',
+                    text: 'Please select a user from the sidebar before sending a message.',
+                    confirmButtonColor: '#007bff'
+                });
+                return;
+            }
+
+            try {
+                // 1. Send to REST API for persistence
+                const response = await fetch("http://localhost:5000/send-message", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ senderId: sender, receiverId: currentReceiver, message })
+                });
+
+                if (!response.ok) throw new Error("Server failed to save message.");
+
+                // 2. Display locally (for sender)
+                displayMessage(sender, message);
+                messageInput.value = "";
+
+                // 3. Emit via Socket.IO for real-time update to receiver
+                socket.emit("sendMessage", { senderId: sender, receiverId: currentReceiver, message });
+
+            } catch (error) {
+                console.error("❌ Error sending message:", error);
+                // *** SWEET ALERT 2: Send Failure ***
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Message Failed',
+                    text: 'Could not send the message. Check your server connection.',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+        }
+        
+        // --- Socket.IO Message Handler ---
+        function handleIncomingMessage({ senderId, receiverId, message }) {
+            // Check if the message is relevant to the current user (either sender or receiver is the current user)
+            if (receiverId === sender || senderId === sender) {
+                // Check if the relevant chat is currently open
+                if (receiverId === currentReceiver || senderId === currentReceiver) {
+                    displayMessage(senderId, message);
+                }
+                // Optional: Flash the user in the sidebar if the chat is NOT open
+                // For simplicity, we just reload the list to be safe, but a more complex solution would be better.
+                if (senderId !== currentReceiver && receiverId === sender) {
+                    loadUserList(currentReceiver); // Reload to potentially show a notification badge on the user's name
+                }
+            }
+        }
+
+
+        // --- Notification Count (Reused) ---
+        async function fetchUnreadCount() {
+            const userId = localStorage.getItem("userid");
+            if (!userId) return;
+
+            // Note: Since this page is the Chat, the badge isn't visible, but the function is kept for completeness if the user was to include the main navigation bar.
+            // I'll keep the function simple for this page's context.
+
+            try {
+                const response = await fetch(`http://localhost:5000/unread-notifications/${userId}`);
+                if (!response.ok) return;
+                
+                // If you had a persistent navigation bar visible, you would update the count here.
+                // const data = await response.json();
+                // const notifBadge = document.getElementById("notifCount");
+                // ... update badge logic ...
+            } catch (error) {
+                console.warn("Could not fetch unread count in chat view.");
+            }
+        }
+    </script>
+</body>
+</html>

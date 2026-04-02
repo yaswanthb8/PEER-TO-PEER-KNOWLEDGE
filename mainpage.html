@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Dashboard - Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <style>
+        /* Base Styles and Typography */
+        :root {
+            --primary-color: #007bff; 
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --sidebar-start: #2A2E43; 
+            --sidebar-end: #1C1E2B;   
+            --text-light: #f8f9fa;
+            --text-dark: #343a40;
+            --background-light: #f4f7fa; 
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            /* React-like/Modern UI effect */
+            --transition-speed: 0.25s; 
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px; 
+            background: linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            align-items: center;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            flex-grow: 1; 
+        }
+
+        .menu li {
+            padding: 15px 30px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-light);
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease;
+            position: relative; /* For the professional border effect */
+        }
+        
+        .menu li a {
+            text-decoration: none;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            width: 100%;
+            font-weight: inherit; /* Ensure link weight follows li weight */
+        }
+
+        .menu li:hover, .menu li.active {
+            background-color: rgba(255, 255, 255, 0.1); 
+            font-weight: 600;
+        }
+
+        /* Modern UI Border/Highlight */
+        .menu li:hover::before, .menu li.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--primary-color);
+            transition: width var(--transition-speed) ease;
+        }
+
+
+        .menu li i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        /* Logout button emphasis */
+        .menu li:last-child {
+            margin-top: auto; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            margin-top: 30px;
+        }
+        
+        /* Content Area and Profile Form */
+        .content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .profile-container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 550px; 
+            box-sizing: border-box;
+            transition: transform var(--transition-speed) ease;
+        }
+        /* Subtle hover effect on the box, common in React components */
+        .profile-container:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+
+        .profile-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--background-light);
+            padding-bottom: 15px;
+        }
+
+        .profile-container label {
+            font-weight: 600;
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .profile-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all var(--transition-speed);
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .profile-container input:focus:not([disabled]) {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2); /* Slightly stronger focus ring */
+            outline: none;
+        }
+
+        /* Disabled input style for secure/non-editable fields */
+        .profile-container input[disabled] {
+            background-color: var(--background-light);
+            cursor: not-allowed;
+            color: var(--secondary-color);
+        }
+        
+        /* Buttons Styling */
+        .buttons {
+            display: flex;
+            justify-content: flex-end; 
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .edit-btn, .update-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .edit-btn {
+            background-color: var(--warning-color);
+            color: var(--text-dark);
+        }
+
+        .edit-btn:hover {
+            background-color: #e0a800; 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .update-btn {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .update-btn:disabled {
+            background-color: #94d0a5; 
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .update-btn:hover:not([disabled]) {
+            background-color: #1e7e34; 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Notification Badge Styling */
+        #notifCount {
+            margin-left: 5px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--warning-color); 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <ul class="menu">
+                <li class="active"><a href="mainpage.html"><i class="fas fa-user-circle"></i>👤 Profile</a></li> 
+                <li><a href="mycourses.html"><i class="fas fa-book"></i>📚 My Courses</a></li>
+                <li><a href="enrollcourses.html"><i class="fas fa-edit"></i>📝 Enroll Courses</a></li>
+                <li><a href="joinlive.html"><i class="fas fa-video"></i>👥 Join Live</a></li>
+                <li><a href="searchusers.html"><i class="fas fa-search"></i>🔍 Find Users</a></li>
+                <li><a href="chat.html"><i class="fas fa-comments"></i>💬 Chat</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i>⚙ Settings</a></li>
+                <li><a href="developerspage.html"><i class="fas fa-code"></i>👨‍💻 About Developers</a></li>
+                <li><a href="notifications.html"><i class="fas fa-bell"></i>🔔 Notifications <span id="notifCount"></span></a></li>
+                <li><a href="help.html"><i class="fas fa-question-circle"></i>❓ Help & Support</a></li>
+                
+                <li><a href="index.html"><i class="fas fa-sign-out-alt"></i>📜 Logout</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <div class="profile-container">
+                <h2>User Profile Details</h2>
+                
+                <label for="user-id">User ID:</label>
+                <input type="text" id="user-id" disabled>
+                
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" disabled>
+                
+                <label for="courses">Enrolled Courses:</label>
+                <input type="text" id="courses" disabled>
+                
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" disabled>
+                
+                <label for="phone">Phone Number:</label>
+                <input type="text" id="phone" disabled>
+                
+                <div class="buttons">
+                    <button class="edit-btn" onclick="enableEditing()">Edit Profile</button>
+                    <button class="update-btn" onclick="updateProfile()" disabled>Update Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            loadUserProfile();
+            fetchUnreadCount(); 
+        });
+
+        // Function to load user profile data from the backend
+        async function loadUserProfile() {
+            const userid = localStorage.getItem("userid");
+            if (!userid) {
+                // *** SWEET ALERT 2: Session Expired/Login Required ***
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Session Expired',
+                    text: 'Please log in again to access your dashboard.',
+                    confirmButtonText: 'Go to Login',
+                    customClass: { confirmButton: 'btn btn-primary' }
+                }).then(() => {
+                    window.location.href = "index.html";
+                });
+                return;
+            }
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000); 
+
+                const response = await fetch(`http://localhost:5000/profile/${userid}`, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    if (response.status === 404) throw new Error("User profile not found.");
+                    throw new Error(`Failed to fetch profile data: ${response.status}`);
+                }
+
+                const user = await response.json();
+                
+                document.getElementById("user-id").value = user.userid || "N/A";
+                document.getElementById("name").value = user.fullname || "Not set";
+                document.getElementById("courses").value = user.courses || "None enrolled";
+                document.getElementById("email").value = user.email || "No email";
+                document.getElementById("phone").value = user.phone || "No phone";
+
+            } catch (error) {
+                console.error("❌ Error fetching profile:", error.name === 'AbortError' ? 'Request timed out' : error);
+                // *** SWEET ALERT 2: Data Loading Error ***
+                Swal.fire({
+                    icon: 'error',
+                    title: 'System Error',
+                    text: 'Could not load profile data securely. Please check the backend service.',
+                    confirmButtonColor: '#dc3545'
+                });
+                document.getElementById("name").value = "Error loading profile data.";
+                document.querySelector(".edit-btn").disabled = true;
+            }
+        }
+
+        // Function to enable editing for non-ID fields
+        function enableEditing() {
+            document.getElementById("name").disabled = false;
+            document.getElementById("courses").disabled = false;
+            document.getElementById("email").disabled = false;
+            document.getElementById("phone").disabled = false;
+            
+            document.querySelector(".update-btn").disabled = false;
+
+            // *** SWEET ALERT 2: Editing Enabled ***
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: 'Editing Mode Enabled',
+                text: 'You can now update your details.',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+
+        // Function to save updated profile to the database
+        async function updateProfile() {
+            const userid = document.getElementById("user-id").value;
+            
+            if (!document.getElementById("name").value.trim() || !document.getElementById("email").value.trim()) {
+                 // *** SWEET ALERT 2: Validation Error ***
+                 Swal.fire({
+                    icon: 'warning',
+                    title: 'Validation Failed',
+                    text: 'Full Name and Email Address are required fields.',
+                    confirmButtonColor: '#ffc107'
+                });
+                 return; 
+            }
+
+            const updatedData = {
+                fullname: document.getElementById("name").value.trim(),
+                courses: document.getElementById("courses").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim()
+            };
+
+            try {
+                const response = await fetch(`http://localhost:5000/profile/${userid}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(updatedData)
+                });
+
+                if (!response.ok) {
+                    const errorDetails = await response.text(); 
+                    console.error("Server Error Response:", errorDetails);
+                    throw new Error("Failed to update profile on the server.");
+                }
+
+                // *** SWEET ALERT 2: Success Notification ***
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Update Successful!',
+                    text: 'Your profile has been saved securely.',
+                    showConfirmButton: false,
+                    timer: 2000
+                });
+                
+                // Re-disable fields
+                document.getElementById("name").disabled = true;
+                document.getElementById("courses").disabled = true;
+                document.getElementById("email").disabled = true;
+                document.getElementById("phone").disabled = true;
+                document.querySelector(".update-btn").disabled = true;
+                
+            } catch (error) {
+                console.error("❌ Error updating profile:", error);
+                // *** SWEET ALERT 2: General Update Error ***
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Update Failed',
+                    text: 'An unexpected error occurred. Please try again later.',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+        }
+
+        // Function to fetch unread notification count (remains the same)
+        async function fetchUnreadCount() {
+            const userId = localStorage.getItem("userid");
+            const notifBadge = document.getElementById("notifCount");
+            notifBadge.innerText = ""; 
+
+            if (!userId) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/unread-notifications/${userId}`);
+                if (!response.ok) {
+                    console.warn("Could not fetch unread notifications count.");
+                    return;
+                }
+                
+                const data = await response.json();
+
+                if (data.unreadCount > 0) {
+                    notifBadge.innerText = `(${data.unreadCount})`; 
+                }
+            } catch (error) {
+                console.error("❌ Error fetching unread count:", error);
+            }
+        }
+    </script>
+</body>
+</html>

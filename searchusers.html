@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Users - Professional Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <style>
+        /* Global Root Variables */
+        :root {
+            --primary-color: #007bff; /* A clean, professional blue */
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --sidebar-start: #2A2E43; /* Deep Indigo */
+            --sidebar-end: #1C1E2B;   /* Darker Indigo */
+            --text-light: #f8f9fa;
+            --text-dark: #343a40;
+            --background-light: #f4f7fa; /* Very light gray for background */
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.25s; 
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px; 
+            background: linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            align-items: center;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            flex-grow: 1; 
+        }
+
+        .menu li {
+            padding: 15px 30px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-light);
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease;
+            position: relative;
+        }
+        
+        .menu li a {
+            text-decoration: none;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            width: 100%;
+            font-weight: inherit;
+        }
+
+        .menu li:hover, .menu li.active {
+            background-color: rgba(255, 255, 255, 0.1); 
+            font-weight: 600;
+        }
+
+        .menu li.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--primary-color);
+        }
+
+        .menu li i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .menu li:last-child {
+            margin-top: auto; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            margin-top: 30px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        /* Search Section */
+        .search-section {
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 30px;
+        }
+        
+        .content h2 {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all var(--transition-speed);
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        .search-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        /* User List and Card */
+        .user-list {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            text-align: left;
+            box-sizing: border-box;
+        }
+        
+        .card p {
+            margin: 8px 0;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+        
+        .card strong {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .card .courses {
+            font-style: italic;
+            color: #6c757d;
+            font-size: 14px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Chat Button */
+        .chat-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 15px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color var(--transition-speed);
+        }
+        
+        .chat-btn:hover {
+            background-color: #1e7e34;
+        }
+
+        /* Initial/Error Message Styling */
+        .user-list p {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        /* Notification Badge Styling */
+        #notifCount {
+            margin-left: 5px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--warning-color); 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <ul class="menu">
+                <li><a href="mainpage.html">👤 Profile</a></li>
+                <li><a href="mycourses.html">📚 My Courses</a></li>
+                <li><a href="enrollcourses.html">📝 Enroll Courses</a></li>
+                <li><a href="joinlive.html">👥 Join Live</a></li>
+                <li class="active"><a href="searchusers.html">🔍 Find Users</a></li>
+                <li><a href="chat.html">💬 Chat</a></li>
+                <li><a href="settings.html">⚙ Settings</a></li>
+                <li><a href="developerspage.html">👨‍💻 About Developers</a></li>
+                <li><a href="notifications.html">🔔 Notifications <span id="notifCount"></span></a></li>
+                <li><a href="help.html">❓ Help & Support</a></li>
+                <li><a href="index.html" onclick="logoutUser()">📜 Logout</a></li>
+            </ul>
+        </div>
+        <div class="content">
+            <h2>Search Users</h2>
+            <div class="search-section">
+                <input type="text" id="searchInput" class="search-box" placeholder="Enter User ID to search" onkeyup="searchUser()">
+            </div>
+            <div id="user-list" class="user-list">
+                <p>Start typing a User ID to find a user.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Initial message display is already in the HTML
+        fetchUnreadCount();
+    });
+
+    // --- Search User Function ---
+    function searchUser() {
+        const userId = document.getElementById("searchInput").value.trim();
+        const userList = document.getElementById("user-list");
+        userList.innerHTML = ""; // Clear results on new search
+
+        if (userId.length < 2) {
+            userList.innerHTML = "<p>Enter at least 2 characters of the User ID to search.</p>";
+            return;
+        }
+        
+        // Prevent searching for the current user (if logged in)
+        const currentUserId = localStorage.getItem("userid");
+        if (currentUserId && userId === currentUserId) {
+            userList.innerHTML = "<p>You cannot search for your own ID here.</p>";
+            return;
+        }
+
+
+        fetch(`http://localhost:5000/users/${userId}`)
+            .then(response => {
+                if (!response.ok) {
+                    // Check for 404/Not Found status
+                    if (response.status === 404) {
+                        return response.json().then(data => {
+                            throw new Error(data.message || 'User not found');
+                        });
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                // If API returns a success message but no data (e.g., if the user ID wasn't exact)
+                if (data.message && data.message.includes("not found")) {
+                    userList.innerHTML = `<p>${data.message}</p>`;
+                    return;
+                }
+
+                // Format courses for better display
+                const teaching = data.course_teach && data.course_teach.trim() ? data.course_teach.split(',').join(', ') : 'None listed';
+                const enrolled = data.enrolled_courses && data.enrolled_courses.trim() ? data.enrolled_courses.split(',').join(', ') : 'None listed';
+                
+                const userCard = `
+                    <div class="card">
+                        <p><strong>Name:</strong> ${data.name}</p>
+                        <p><strong>User ID:</strong> ${data.userid}</p>
+                        <p><strong>Email:</strong> ${data.email}</p>
+                        <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                        <p><strong>Courses Teaching:</strong> <span class="courses">${teaching}</span></p>
+                        <p><strong>Enrolled Courses:</strong> <span class="courses">${enrolled}</span></p>
+                        <button class="chat-btn" onclick="startChat('${data.userid}')">💬 Start Chat</button>
+                    </div>
+                `;
+                userList.innerHTML = userCard;
+            })
+            .catch(error => {
+                console.error("❌ Search Error:", error);
+                // *** SWEET ALERT 2: Error Notification ***
+                userList.innerHTML = `<p>${error.message || 'Error fetching user details.'}</p>`;
+            });
+    }
+
+    // --- Chat Function ---
+    function startChat(receiverId) {
+        const senderId = localStorage.getItem("userid");
+        if (!senderId) {
+            // *** SWEET ALERT 2: Login Required ***
+            Swal.fire({ 
+                icon: 'warning', 
+                title: 'Unauthorized', 
+                text: 'Please log in first to start a chat.',
+                confirmButtonColor: '#ffc107'
+            });
+            return;
+        }
+        // Use the cleaner URL format for consistency: chat.html?chatUser={receiverId}
+        window.location.href = `chat.html?chatUser=${encodeURIComponent(receiverId)}`;
+    }
+    
+    // --- Logout & Notifications (Reused) ---
+    function logoutUser() {
+        localStorage.clear(); 
+        sessionStorage.clear(); 
+        window.location.href = "index.html";
+        window.history.replaceState(null, null, "index.html"); 
+        return false;
+    }
+
+    async function fetchUnreadCount() {
+        const userId = localStorage.getItem("userid");
+        if (!userId) return;
+
+        try {
+            const response = await fetch(`http://localhost:5000/unread-notifications/${userId}`);
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const notifBadge = document.getElementById("notifCount");
+            
+            if (data.unreadCount > 0) {
+                notifBadge.innerText = `(${data.unreadCount})`; 
+                notifBadge.style.color = "var(--warning-color)";
+            } else {
+                notifBadge.innerText = ""; 
+            }
+        } catch (error) {
+            console.warn("Could not fetch unread count.");
+        }
+    }
+    </script>
+</body>
+</html>

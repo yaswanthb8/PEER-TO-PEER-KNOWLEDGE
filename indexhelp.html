@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help & Feedback</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+     body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #4b38a1;
+      background-image: url('https://wallpapercave.com/wp/wp9764093.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+    /*.sidebar {
+      width: 17%;
+      background-color: #00AEEF;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+      gap: 10px;
+    }*/
+    .menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+    }
+    .menu li {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+      color: black;
+      cursor: pointer;
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+    }
+    .menu li:hover {
+      background-color: white;
+      font-weight: bold;
+    }
+    .menu li a {
+      text-decoration: none;
+      color: black;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .back-btn {
+            font-family: 'Great Vibes', cursive;
+            font-size: 24px;
+            color: white;
+            border: none;
+            background: none;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: transform 0.3s, color 0.3s;
+        }
+        .back-btn:hover {
+            transform: scale(1.1);
+            color: #ffcccb;
+        }
+    .content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      flex-direction: column;
+    }
+    .success-message {
+      display: none;
+      color: rgb(255, 255, 255);
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+    .feedback-container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+      width: 45%;
+      text-align: center;
+      padding-bottom: 80px;
+    }
+    .feedback-container h2 {
+      color: #0077B6;
+    }
+    .feedback-form {
+      margin-top: 20px;
+    }
+    .feedback-form label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .feedback-form input, .feedback-form textarea {
+      width: 77%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+    }
+    .feedback-form button {
+      background: #0077B6;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      cursor: pointer;
+    }
+    .feedback-form button:hover {
+      background: #005f87;
+    }
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 200px;
+      }
+      .feedback-container {
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+    </div>
+    
+    <button class="back-btn" onclick="location.href='index.html'">Back to Main Page</button>
+    <div class="content">
+      <div class="success-message" id="success-message">Mail sent successfully!</div>
+      <div class="feedback-container">
+        <h2>Help & Feedback</h2>
+        <p>If you have any questions or feedback, please fill out the form below and we will get back to you as soon as possible.</p>
+        <div class="feedback-form">
+          <form id="feedback-form">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required>
+            
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+            
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+            
+            <button type="submit">Submit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+
+
+    document.getElementById("feedback-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      
+      const submitButton = document.querySelector(".feedback-form button");
+      const successMessage = document.getElementById("success-message");
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting your feedback...";
+      
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const message = document.getElementById("message").value;
+      
+      try {
+        const response = await fetch("http://localhost:5000/auth/submit-feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message }),
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          submitButton.textContent = "Mail sent successfully!";
+          successMessage.style.display = "block";
+          
+          document.getElementById("name").value = "";
+          document.getElementById("email").value = "";
+          document.getElementById("message").value = "";
+        } else {
+          submitButton.textContent = "Something went wrong!";
+          alert(result.error);
+        }
+        
+      } catch (error) {
+        console.error("Error:", error);
+        submitButton.textContent = "Submission failed!";
+      }
+      
+      setTimeout(() => {
+        submitButton.textContent = "Submit";
+        submitButton.disabled = false;
+      }, 3000);
+    });
+
+
+
+    async function fetchUnreadCount() {
+    const userId = localStorage.getItem("userid");
+    if (!userId) return;
+
+    try {
+        const response = await fetch(`http://localhost:5000/unread-notifications/${userId}`);
+        const data = await response.json();
+
+        const notifBadge = document.getElementById("notifCount");
+        if (data.unreadCount > 0) {
+            notifBadge.innerText = `(${data.unreadCount})`; // Show count
+            notifBadge.style.color = "red";
+        } else {
+            notifBadge.innerText = ""; // Hide if no unread notifications
+        }
+    } catch (error) {
+        console.error("❌ Error fetching unread count:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const menuBtn = document.querySelector(".menu-btn");
+    const navbar = document.querySelector(".sidebar");
+
+    // Check saved state in localStorage
+    if (localStorage.getItem("menuOpen") === "true") {
+        navbar.style.display = "block";
+    }
+
+    menuBtn.addEventListener("click", function (event) {
+        event.stopPropagation(); // Prevents closing when clicking the menu button
+        if (navbar.style.display === "block") {
+            navbar.style.display = "none";
+            localStorage.setItem("menuOpen", "false");
+        } else {
+            navbar.style.display = "block";
+            localStorage.setItem("menuOpen", "true");
+        }
+    });
+
+    // Auto-hide navbar when clicking a link inside it
+    document.querySelectorAll(".sidebar a").forEach(item => {
+        item.addEventListener("click", () => {
+            navbar.style.display = "none";
+            localStorage.setItem("menuOpen", "false");
+        });
+    });
+
+    // Hide navbar when clicking outside of it
+    document.addEventListener("click", function (event) {
+        if (!navbar.contains(event.target) && !menuBtn.contains(event.target)) {
+            navbar.style.display = "none";
+            localStorage.setItem("menuOpen", "false");
+        }
+    });
+});
+
+
+
+document.addEventListener("DOMContentLoaded", fetchUnreadCount);
+
+  </script>
+</body>
+</html>
